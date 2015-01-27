@@ -5,9 +5,20 @@ exemple:
 hello(container) -> [system(Portal) <-> system(portal)] -> hello(container)
 ----
 
+Build a container:
+[source,c#]
+----
+public class TestContainer : Container
+{
+   // only public nonglobal default datatypes will be transmitted
+   public string message = "default message"; 
+}
+----
+
 send a message:
 [source,c#]
 ----
+TestContainer con = new TestContainer();
 con.message = "transmitting a message via Vaser.";
 system.SendContainer(link, con, 1, 1);
 ----
@@ -18,6 +29,7 @@ receive a message:
 ----
 foreach (Packet_Recv pak in system.getPakets())
 {
+  TestContainer con = new TestContainer();
   con.UnpackDataObject(pak, system);
   Console.WriteLine(con.message);
 }
