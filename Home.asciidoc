@@ -1,0 +1,24 @@
+Welcome to the Vaser wiki!
+
+exemple:
+----
+hello(container) -> [system(Portal) <-> system(portal)] -> hello(container)
+----
+
+send a message:
+[source,c#]
+----
+con.message = "transmitting a message via Vaser.";
+system.SendContainer(link, con, 1, 1);
+----
+
+
+receive a message:
+[source,c#]
+----
+foreach (Packet_Recv pak in system.getPakets())
+{
+  con.UnpackDataObject(pak, system);
+  Console.WriteLine(con.message);
+}
+----
