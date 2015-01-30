@@ -9,9 +9,75 @@ Build a container:
 ----
 public class TestContainer : Container
 {
-   // only public nonglobal default datatypes will be transmitted
+   // only public, nonglobal and default datatypes will be transmitted
    public string message = "default message"; 
 }
+----
+
+initialize the server:
+[source,c#]
+----
+// first, initialize the portals in the same order
+Portal system = new Portal();
+
+//start the server
+TCPServer Server = new TCPServer(System.Net.IPAddress.Any, 1000);
+
+while (online)
+{
+    //accept a new client
+    Link lnk1 = Server.GetNewLink();
+    if (lnk1 != null)
+    {
+        lnk1.Accept();
+        //To do: add to your clientlist
+    }
+
+    //To do: server logic here
+
+    // at the end of all, bring the data to the clients
+    Portal.finialize();
+
+    // disconnect the client
+    foreach (Link l in clientlist)
+    {
+        //make sure that the link is alive by sending data
+        if (!l.Connect.StreamIsConnected) Removelist.Add(l);
+    }
+    foreach(Link l in Removelist)
+    {
+        clientlist.Remove(l);
+        // disconnect the client and free all resources
+        l.Dispose();
+    }
+    Removelist.Clear();
+}
+
+//stop the server
+Server.Stop();
+----
+
+connect a client:
+[source,c#]
+----
+// first, initialize the portals in the same order
+Portal system = new Portal();
+
+//connect to the server
+TCPClient Client = new TCPClient();
+Link lnk = Client.ConnectClient("localhost", 1000);
+
+if (lnk1 != null) Console.WriteLine("the connection is successfully established.");
+
+while (online)
+{
+    //To do: client logic here
+
+    // at the end of all, bring the data to the clients
+    Portal.finialize();
+}
+//disconnect the link and free resources
+lnk.Dispose();
 ----
 
 send a message:
@@ -20,6 +86,9 @@ send a message:
 TestContainer con = new TestContainer();
 con.message = "transmitting a message via Vaser.";
 system.SendContainer(link, con, 1, 1);
+
+// at the end of all, bring the data to the clients
+Portal.finialize();
 ----
 
 
