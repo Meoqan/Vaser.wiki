@@ -1,9 +1,8 @@
 Welcome to the Vaser wiki!
 
 exemple:
-----
-hello(container) -> [system(Portal) <-> system(portal)] -> hello(container)
-----
+
+image::http://clusterware.de/IMAGE/vaser.works.0.2.png[how vaser works]
 
 Build a container:
 [source,c#]
