@@ -7,9 +7,10 @@ image::http://clusterware.de/IMAGE/vaser.works.0.2.png[how vaser works]
 Build a container:
 [source,c#]
 ----
+// Build your data container
 public class TestContainer : Container
 {
-   // only public, nonglobal and default datatypes will be transmitted
+   //only public, nonstatic and standard datatypes can be transmitted
    public string message = "default message"; 
 }
 ----
@@ -36,7 +37,7 @@ while (online)
     //To do: server logic here
 
     // at the end of all, bring the data to the clients
-    Portal.finialize();
+    Portal.Finialize();
 
     // disconnect the client
     foreach (Link l in clientlist)
@@ -67,14 +68,14 @@ Portal system = new Portal();
 TCPClient Client = new TCPClient();
 Link lnk = Client.ConnectClient("localhost", 1000);
 
-if (lnk1 != null) Console.WriteLine("the connection is successfully established.");
+if (lnk != null) Console.WriteLine("the connection is successfully established.");
 
 while (online)
 {
     //To do: client logic here
 
     // at the end of all, bring the data to the clients
-    Portal.finialize();
+    Portal.Finialize();
 }
 //disconnect the link and free resources
 lnk.Dispose();
@@ -83,12 +84,19 @@ lnk.Dispose();
 send a message:
 [source,c#]
 ----
+//create a new container, should be reused
 TestContainer con = new TestContainer();
+//save the message in the container
 con.message = "transmitting a message via Vaser.";
+// send the message through the portal to the client
 system.SendContainer(link, con, 1, 1);
+// hint: the last two digits are the containerID and the objectID
+// these are the <Packet_Recv>.ContainerID and <Packet_Recv>.ObjectID on the receive side
+// you can send aswell empty packets for commandos:
+// system.SendContainer(link, null, 2, 1);
 
 // at the end of all, bring the data to the clients
-Portal.finialize();
+Portal.Finialize();
 ----
 
 
@@ -97,8 +105,12 @@ receive a message:
 ----
 foreach (Packet_Recv pak in system.getPakets())
 {
-  TestContainer con = new TestContainer();
-  con.UnpackDataObject(pak, system);
-  Console.WriteLine(con.message);
+  // you can use pak.ContainerID and pak.ObjectID to identify the containertype und the object
+  // best practice is to save the object in a array and a list
+  TestContainer con = new TestContainer(); //better to use a existing container
+  if(con.UnpackDataObject(pak, system)) // is true if the decode of the packet was successful
+  {
+	Console.WriteLine(con.message);
+  }
 }
 ----
