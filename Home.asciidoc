@@ -11,7 +11,10 @@ Build a container:
 public class TestContainer : Container
 {
    //only public, nonstatic and standard datatypes can be transmitted
-   public string message = "default message"; 
+   public string message = "default message";
+
+   //also 1D arrays are posible
+   public int[] array = new int[1000];
 }
 ----
 
