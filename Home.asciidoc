@@ -1,9 +1,8 @@
 Welcome to the Vaser wiki!
 
 Planned Features:
-+ SSL encryption
-+ QoS packet priority
-
+- SSL encryption
+- QoS packet priority
 
 
 example:
@@ -16,6 +15,7 @@ Build a container:
 ----
 
 // Build your data container
+// One message is limited to 65000 bytes
 public class TestContainer : Container
 {
    //only public, non static and standard datatypes can be transmitted
