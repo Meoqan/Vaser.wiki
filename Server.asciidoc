@@ -17,7 +17,7 @@ namespace test_server
         // Build your data container
         public class TestContainer : Container
         {
-            //only public, nonstatic and standard datatypes can be transmitted
+            //only public, non-static and standard datatypes can be transmitted
             public int ID = 1;
             public string test = "test text!";
         }
@@ -36,20 +36,20 @@ namespace test_server
             TCPServer Server1 = new TCPServer(System.Net.IPAddress.Any, 3100);
             TCPServer Server2 = new TCPServer(System.Net.IPAddress.Any, 3101);
 
-            //arbeiten
+            //working
             while (online)
             {
-                //neuen Client annehmen
+                // accept a new client
                 Link lnk1 = Server1.GetNewLink();
                 if (lnk1 != null)
                 {
                     lnk1.Accept();
 
-                    con1.test = "You are connected to Server 1 via Vaser. Please send your Logindata.";
+                    con1.test = "You are connected to Server 1 via Vaser. Please send your Login data.";
                     system.SendContainer(lnk1, con1, 1, 1);
                 }
 
-                //neuen Client annehmen
+                //accept a new client
                 Link lnk2 = Server2.GetNewLink();
                 if (lnk2 != null)
                 {
@@ -78,7 +78,7 @@ namespace test_server
                 //entfernen
             }
 
-            //server schließen
+            //stop the server
             Server1.Stop();
             Server2.Stop();
         }
