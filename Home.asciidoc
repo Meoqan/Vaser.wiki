@@ -1,26 +1,37 @@
 Welcome to the Vaser wiki!
 
-exemple:
+Planned Features:
++ SSL encryption
++ QoS packet priority
+
+
+
+example:
 
 image::http://clusterware.de/IMAGE/vaser.works.0.2.png[how vaser works]
 
 Build a container:
+
 [source,c#]
 ----
+
 // Build your data container
 public class TestContainer : Container
 {
-   //only public, nonstatic and standard datatypes can be transmitted
+   //only public, non static and standard datatypes can be transmitted
    public string message = "default message";
 
-   //also 1D arrays are posible
+   //also 1D arrays are possible
    public int[] array = new int[1000];
 }
+
 ----
 
-initialize the server:
+Initialize the server:
+
 [source,c#]
 ----
+
 // first, initialize the portals in the same order
 Portal system = new Portal();
 
@@ -34,7 +45,7 @@ while (online)
     if (lnk1 != null)
     {
         lnk1.Accept();
-        //To do: add to your clientlist
+        //To do: add to your client list
     }
 
     //To do: server logic here
@@ -59,11 +70,14 @@ while (online)
 
 //stop the server
 Server.Stop();
+
 ----
 
-connect a client:
+Connect a client:
+
 [source,c#]
 ----
+
 // first, initialize the portals in the same order
 Portal system = new Portal();
 
@@ -82,11 +96,14 @@ while (online)
 }
 //disconnect the link and free resources
 lnk.Dispose();
+
 ----
 
-send a message:
+Send a message:
+
 [source,c#]
 ----
+
 //create a new container, should be reused
 TestContainer con = new TestContainer();
 //save the message in the container
@@ -100,20 +117,24 @@ system.SendContainer(link, con, 1, 1);
 
 // at the end of all, bring the data to the clients
 Portal.Finialize();
+
 ----
 
 
-receive a message:
+Receive a message:
+
 [source,c#]
 ----
+
 foreach (Packet_Recv pak in system.getPakets())
 {
-  // you can use pak.ContainerID and pak.ObjectID to identify the containertype und the object
+  // you can use pak.ContainerID and pak.ObjectID to identify the container type und the object
   // best practice is to save the object in a array and a list
-  TestContainer con = new TestContainer(); //better to use a existing container
+  TestContainer con = new TestContainer(); //better to use an existing container
   if(con.UnpackDataObject(pak, system)) // is true if the decode of the packet was successful
   {
 	Console.WriteLine(con.message);
   }
 }
+
 ----
