@@ -75,7 +75,7 @@ namespace test_server
                     }
                 }
                 Portal.Finialize();
-                //entfernen
+                
             }
 
             //stop the server
