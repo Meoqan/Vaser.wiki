@@ -18,7 +18,7 @@ namespace test_client
         // Build your data container
         public class TestContainer : Container
         {
-            //only public, nonstatic and standard datatypes can be transmitted
+            //only public, non-static and standard datatypes can be transmitted
             public int ID = 1;
             public string test = "test text!";
         }
@@ -31,7 +31,7 @@ namespace test_client
 
             bool online = true;
 
-            //Client initalisieren
+            //initialize the client
             Portal system = new Portal();
 
             TCPClient Client1 = new TCPClient();
@@ -43,7 +43,7 @@ namespace test_client
             if (lnk1 != null) Console.WriteLine("1: successfully established connection.");
             if (lnk2 != null) Console.WriteLine("2: successfully established connection.");
 
-            //arbeiten
+           
             while (online)
             {
                 //send data
@@ -68,7 +68,7 @@ namespace test_client
                     }
                 }
                 Thread.Sleep(1000);
-                //entfernen
+                //remove
             }
             Client1.CloseClient();
             Client2.CloseClient();
