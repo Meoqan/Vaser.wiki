@@ -1,8 +1,7 @@
 Welcome to the Vaser wiki!
 
 Planned Features:
-- SSL encryption
-- QoS packet priority
+* QoS packet priority
 
 
 example:
