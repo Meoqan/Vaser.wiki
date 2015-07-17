@@ -36,7 +36,7 @@ Initialize the server:
 Portal system = new Portal();
 
 //start the server
-TCPServer Server = new TCPServer(System.Net.IPAddress.Any, 1000);
+VaserServer Server = new VaserServer(System.Net.IPAddress.Any, 1000, VaserOptions.ModeKerberos);
 
 while (online)
 {
@@ -82,8 +82,7 @@ Connect a client:
 Portal system = new Portal();
 
 //connect to the server
-TCPClient Client = new TCPClient();
-Link lnk = Client.ConnectClient("localhost", 1000);
+Link lnk = VaserClient.ConnectClient("localhost", 1000, VaserOptions.ModeKerberos);
 
 if (lnk != null) Console.WriteLine("the connection is successfully established.");
 
