@@ -12,7 +12,7 @@ using System.Threading.Tasks;
 using Vaser;
 using System.Threading;
 
-namespace test_client_benchmark
+namespace test_server_benchmark
 {
     class Program
     {
@@ -35,57 +35,91 @@ namespace test_client_benchmark
 
             bool online = true;
 
-            //Client initalisieren
+            //initialize the server
             Portal system = new Portal();
+            //start the server
+            VaserServer Server1 = new VaserServer(System.Net.IPAddress.Any, 3100, VaserOptions.ModeKerberos);
+            VaserServer Server2 = new VaserServer(System.Net.IPAddress.Any, 3101, VaserOptions.ModeKerberos);
 
-            
+            //create connection managing lists
+            List<Link> Livinglist = new List<Link>();
+            List<Link> Removelist = new List<Link>();
 
-            
-
-            //arbeiten
+            //run the server
             while (online)
             {
+                //accept new client
+                Link lnk1 = Server1.GetNewLink();
+                if (lnk1 != null)
+                {
+                    Livinglist.Add(lnk1);
+                    lnk1.Accept();
 
-                Link lnk1 = VaserClient.ConnectClient("localhost", 3100, VaserOptions.ModeKerberos);
-                Link lnk2 = VaserClient.ConnectClient("localhost", 3101, VaserOptions.ModeKerberos);
+                    //send data
+                    con1.test = "You are connected to Server 1 via Vaser. Please send your Logindata.";
+                    // the last 2 digits are manually set [1]
+                    system.SendContainer(lnk1, con1, 1, 1);
+                }
 
-                if (lnk1 != null) Console.WriteLine("1: successfully established connection.");
-                if (lnk2 != null) Console.WriteLine("2: successfully established connection.");
+                //accept new client
+                Link lnk2 = Server2.GetNewLink();
+                if (lnk2 != null)
+                {
+                    Livinglist.Add(lnk2);
+                    lnk2.Accept();
 
+                    //send data
+                    con1.test = "You are connected to Server 2 via Vaser. Please send your Logindata.";
+                    // the last 2 digits are manually set [1]
+                    system.SendContainer(lnk2, con1, 1, 1);
+                }
 
-                //send data
-                con1.test = "Data Send.";
-                // the last 2 digits are manually set [1]
-                system.SendContainer(lnk1, con1, 1, 1);
-                con1.test = "Data Send.";
-                system.SendContainer(lnk2, con1, 1, 1);
+                //proceed incoming data
+                foreach (Packet_Recv pak in system.getPakets())
+                {
+                    // [1] now you can sort the packet to the right container and object
+                    Console.WriteLine("the packet has the container ID {0} and is for the object ID {1} ", pak.ContainerID, pak.ObjectID);
 
+                    //unpack the packet, true if the decode was successful
+                    if (con1.UnpackDataObject(pak, system))
+                    {
+                        Console.WriteLine(con1.test);
+
+                        // the last 2 digits are manually set [1]
+                        system.SendContainer(pak.link, con1, 1, 1);
+                    }
+                }
+
+                //send all bufferd data to the clients
                 Portal.Finialize();
 
-                int wait = 2;
-                while (wait == 2)
-                {
-                    //proceed incoming data
-                    foreach (Packet_Recv pak in system.getPakets())
-                    {
-                        // [1] now you can sort the packet to the right container and object
-                        Console.WriteLine("the packet has the container ID {0} and is for the object ID {1} ", pak.ContainerID, pak.ObjectID);
-
-                        //unpack the packet, true if the decode was successful
-                        if (con1.UnpackDataObject(pak, system))
-                        {
-                            Console.WriteLine(con1.test);
-                            if (con1.test == "Data Send.") wait=1;
-                        }
-                    }
-                    
-                }
                 Thread.Sleep(1000);
-                //remove
-                lnk1.Dispose();
-                lnk2.Dispose();
 
+                //disconnet clients
+                foreach (Link l in Livinglist)
+                {
+                    con2.test = "beep.";
+                    con2.array = new int[1];
+                    //system.SendContainer(l, con2, 1, 1);
+                    //Console.WriteLine("beep.");
+                    if (!l.Connect.StreamIsConnected) Removelist.Add(l);
+                }
+
+                foreach(Link l in Removelist)
+                {
+                    Livinglist.Remove(l);
+                    //free all resources
+                    l.Dispose();
+                    Console.WriteLine("Client disconnected");
+                }
+                Removelist.Clear();
+
+                Thread.Sleep(1);
             }
+
+            //close the server
+            Server1.Stop();
+            Server2.Stop();
         }
     }
 }
