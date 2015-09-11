@@ -1,10 +1,13 @@
 Welcome to the Vaser wiki!
 
+This document is for version 1.0.4
+
+
 Planned Features:
 * QoS packet priority
+* Portal events
 
-
-example:
+Example:
 
 image::http://clusterware.de/IMAGE/vaser.works.0.2.png[how vaser works]
 
