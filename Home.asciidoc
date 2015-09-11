@@ -16,14 +16,16 @@ Build a container:
 [source,c#]
 ----
 
-// Build your data container
+// Build your container for transmitting your data 
 // One message is limited to 65000 bytes
+// Note that your container needs an ID for identifying which one is used
+// For sending you create a new instance and giving the container to a portal
 public class TestContainer : Container
 {
-   //only public, non static and standard datatypes can be transmitted
+   // Only public, non static and standard datatypes can be transmitted
    public string message = "default message";
 
-   //also 1D arrays are possible
+   // Also 1D arrays are possible
    public int[] array = new int[1000];
 }
 
@@ -34,43 +36,51 @@ Initialize the server:
 [source,c#]
 ----
 
-// first, initialize the portals in the same order
-Portal system = new Portal();
+// First, initialize the portals in the same order
+// The portal ID's are managed by Vaser
+Portal system = new Portal(); // Portal ID 1
+Portal login = new Portal(); // Portal ID 2
+Portal files = new Portal(); // Portal ID 3
 
-//start the server
+// Start the server
+// The Server is now listen on port 1000 on all adapters.
+// The stream is secured and encrypted by Kerberos. More info at: https://msdn.microsoft.com/en-us/library/bb742516.aspx
+// Typical used in Domain infrastructures.
 VaserServer Server = new VaserServer(System.Net.IPAddress.Any, 1000, VaserOptions.ModeKerberos);
 
 while (online)
 {
-    //accept a new client
+    // This function gets new connected clients
     Link lnk1 = Server.GetNewLink();
     if (lnk1 != null)
     {
+		// the link needs to be accepted
         lnk1.Accept();
-        //To do: add to your client list
+		
+        //To do: add it to your connected client list
+		clientlist.Add(lnk1);
     }
 
-    //To do: server logic here
+    // To do: server logic here
 
-    // at the end of all, bring the data to the clients
+    // At the end of all your logic, bring the buffered data to the clients
     Portal.Finialize();
 
-    // disconnect the client
+    // Disconnect the client
     foreach (Link l in clientlist)
     {
-        //make sure that the link is alive by sending data
         if (!l.Connect.StreamIsConnected) Removelist.Add(l);
     }
     foreach(Link l in Removelist)
     {
         clientlist.Remove(l);
-        // disconnect the client and free all resources
+        // Disconnect the client and free all resources
         l.Dispose();
     }
     Removelist.Clear();
 }
 
-//stop the server
+// Stops the server
 Server.Stop();
 
 ----
@@ -80,23 +90,54 @@ Connect a client:
 [source,c#]
 ----
 
-// first, initialize the portals in the same order
-Portal system = new Portal();
+// First, initialize the portals in the same order
+// The portal ID's are managed by Vaser
+Portal system = new Portal(); // Portal ID 1
+Portal login = new Portal(); // Portal ID 2
+Portal files = new Portal(); // Portal ID 3
 
-//connect to the server
+// Connect the client to the server
 Link lnk = VaserClient.ConnectClient("localhost", 1000, VaserOptions.ModeKerberos);
 
 if (lnk != null) Console.WriteLine("the connection is successfully established.");
 
 while (online)
 {
-    //To do: client logic here
+    // To do: client logic here
 
-    // at the end of all, bring the data to the clients
+    // At the end of all your logic, bring the buffered data to the server
     Portal.Finialize();
 }
-//disconnect the link and free resources
+// Disconnect the link and free resources
 lnk.Dispose();
+
+----
+
+Using the pak.ObjectID:
+
+[source,c#]
+----
+
+// ->   system.SendContainer(link, con, containerID, objectID);
+
+// Get all incoming packets from the portal
+foreach (Packet_Recv pak in system.getPakets())
+{
+    if (pak.ObjectID >= 0)
+    {
+        MyObject up = MyObjectArray[pak.ObjectID];
+		// Hint: up.lnk == pak.link <- check if the packet belongs to the object
+        if (up != null && up.lnk == pak.link)  
+        {
+            switch (pak.ContainerID)
+			{
+				case 1: // loginpacket ID 1
+					// To do: packet logic here
+					break;
+			}
+        }
+    }
+}
 
 ----
 
@@ -105,19 +146,20 @@ Send a message:
 [source,c#]
 ----
 
-//create a new container, should be reused
-TestContainer con = new TestContainer();
-//save the message in the container
-con.message = "transmitting a message via Vaser.";
-// send the message through the portal to the client
-system.SendContainer(link, con, 1, 1);
-// hint: the last two digits are the containerID and the objectID
-// these are the <Packet_Recv>.ContainerID and <Packet_Recv>.ObjectID on the receive side
-// you can send aswell empty packets for commandos:
+// Create a new container, should be reused
+	TestContainer con = new TestContainer();
+// Save the message in the container
+	con.message = "transmitting a message via Vaser.";
+// Send the message through the portal to the client
+	system.SendContainer(link, con, 1, 1);
+// Hint: the last two digits are the containerID and the objectID
+// ->   system.SendContainer(link, con, containerID, objectID);
+// These are the <Packet_Recv>.ContainerID and <Packet_Recv>.ObjectID on the receive side
+// You can send as well empty packets for commands:
 // system.SendContainer(link, null, 2, 1);
 
-// at the end of all, bring the data to the clients
-Portal.Finialize();
+// At the end of all, bring the data to the clients
+	Portal.Finialize();
 
 ----
 
@@ -126,15 +168,20 @@ Receive a message:
 
 [source,c#]
 ----
-
+// Get all incoming packets from the portal
 foreach (Packet_Recv pak in system.getPakets())
 {
-  // you can use pak.ContainerID and pak.ObjectID to identify the container type und the object
-  // best practice is to save the object in a array and a list
-  TestContainer con = new TestContainer(); //better to use an existing container
-  if(con.UnpackDataObject(pak, system)) // is true if the decode of the packet was successful
+  switch (pak.ContainerID)
   {
-	Console.WriteLine(con.message);
+    case 1:
+      // You can use pak.ContainerID and pak.ObjectID to identify the container type und the object
+      // Best practice is to save the object in a array and a list
+      TestContainer con = new TestContainer(); // Better to use an existing container
+      if(con.UnpackContainer(pak, system)) // Is true if the decode of the packet was successful
+      {
+        Console.WriteLine(con.message);
+      }
+      break;
   }
 }
 
