@@ -1,6 +1,6 @@
 Welcome to the Vaser wiki!
 
-This document is for version 1.0.4
+This document is for version 1.0.4.1
 
 
 Planned Features:
@@ -69,7 +69,7 @@ while (online)
     // Disconnect the client
     foreach (Link l in clientlist)
     {
-        if (!l.Connect.StreamIsConnected) Removelist.Add(l);
+        if (!l.IsConnected) Removelist.Add(l);
     }
     foreach(Link l in Removelist)
     {
@@ -121,7 +121,7 @@ Using the pak.ObjectID:
 // ->   system.SendContainer(link, con, containerID, objectID);
 
 // Get all incoming packets from the portal
-foreach (Packet_Recv pak in system.getPakets())
+foreach (Packet_Recv pak in system.GetPakets())
 {
     if (pak.ObjectID >= 0)
     {
@@ -169,7 +169,7 @@ Receive a message:
 [source,c#]
 ----
 // Get all incoming packets from the portal
-foreach (Packet_Recv pak in system.getPakets())
+foreach (Packet_Recv pak in system.GetPakets())
 {
   switch (pak.ContainerID)
   {
