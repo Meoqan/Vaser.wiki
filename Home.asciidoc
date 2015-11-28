@@ -2,10 +2,16 @@ Welcome to the Vaser wiki!
 
 This document is for version 1.0.4.1
 
+*Important:* 
+Please look at my other project https://github.com/Meoqan/VaserChat[VaserChat] for a live demo vaser application!
 
-Planned Features:
-* QoS packet priority
-* Portal events
+
+.Planned Features:
+
+- QoS packet priority
+
+- Portal events
+
 
 Example:
 
