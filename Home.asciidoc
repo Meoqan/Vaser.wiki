@@ -1,7 +1,6 @@
 Welcome to the Vaser wiki!
 
-This document is for version 1.0.5.1
-No documentation for version 1.1.0-alpha2 at the moment.
+This document is for version 1.1.0
 
 *Important:* 
 Please look at my other project https://github.com/Meoqan/VaserChat[VaserChat] for a live vaser demo application!
@@ -14,13 +13,11 @@ image::http://download.clusterware.de/Image/VCMain.jpg[VaserChat Main Form]
 
 .New Features:
 
-- Not encypted connections
+- Event based communication
 
 .Planned Features:
 
 - QoS packet priority
-
-- Portal events
 
 
 Example:
@@ -29,6 +26,17 @@ image::http://clusterware.de/IMAGE/vaser.works.0.2.png[how vaser works]
 Task manager sample:
 
 image::http://clusterware.de/IMAGE/VaserSample1.0.4.1.png[Task manager Sample]
+
+
+*Step by step:* 
+
+- code a container
+- Initialize the portals
+- Start the server
+- delegate the events
+- send a message
+- receive a message
+
 Build a container:
 
 [source,c#]
@@ -40,7 +48,7 @@ Build a container:
 // For sending you create a new instance and giving the container to a portal
 public class TestContainer : Container
 {
-   // Only public, non static and standard datatypes can be transmitted
+   // Only public, non-static and standard datatypes can be transmitted
    public string message = "default message";
 
    // Also 1D arrays are possible
@@ -49,17 +57,51 @@ public class TestContainer : Container
 
 ----
 
-Initialize the server:
+Initialize the portals:
 
 [source,c#]
 ----
 
-// First, initialize the portals in the same order
-// The portal ID's are managed by Vaser
-Portal system = new Portal(); // Portal ID 1
-Portal login = new Portal(); // Portal ID 2
-Portal files = new Portal(); // Portal ID 3
+// Before a server or a client can be created, you need a portal collection and portals
+// delegate your data processing function to the portal event handler
 
+PortalCollection PColl = new PortalCollection(); // The portal collection
+
+Portal system = PColl.CreatePortal(100);; // Portal ID 100
+system.IncomingPacket += OnSystemPacket;
+
+Portal login = PColl.CreatePortal(101);; // Portal ID 101
+login.IncomingPacket += OnLoginPacket;
+
+Portal files = PColl.CreatePortal(102);; // Portal ID 102
+files.IncomingPacket += OnFilesPacket;
+
+static void OnSystemPacket(object p, PacketEventArgs e)
+{
+   // ToDo
+   // Note: in case on multiple servers make sure this is thread save
+
+   // for exemple: you can get a custom attached object from your link
+   Client c = (Client)e.lnk.AttachedObject;
+}
+
+static void OnLoginPacket(object p, PacketEventArgs e)
+{
+   // ToDo
+}
+
+static void OnFilesPacket(object p, PacketEventArgs e)
+{
+   // ToDo
+}
+
+----
+
+
+Start the server:
+
+[source,c#]
+----
 // Start the server
 // The Server is now listen on port 1000 on all adapters.
 // The stream is secured and encrypted by Kerberos. More info at: https://msdn.microsoft.com/en-us/library/bb742516.aspx
@@ -68,104 +110,84 @@ Portal files = new Portal(); // Portal ID 3
 //    - Not Encrypted
 //    - Kerberos
 //    - SSL TLS 1.2
-VaserServer Server = new VaserServer(System.Net.IPAddress.Any, 1000, VaserOptions.ModeKerberos);
+// Portal Collection: the collection you have created
+VaserServer Server = new VaserServer(System.Net.IPAddress.Any, 1000, VaserOptions.ModeKerberos, PColl);
 
-while (online)
+// Delegate your action processing function to the server event handler
+Server.NewLink += OnNewLink;
+Server.DisconnectingLink += OnDisconnectingLink;
+
+Console.WriteLine("Server has started.");
+// you can now pause your console
+Console.ReadKey();
+
+----
+
+
+Event handling functions:
+
+[source,c#]
+----
+
+static void OnNewLink(object p, LinkEventArgs e)
 {
-    // This function gets new connected clients
-    Link lnk1 = Server.GetNewLink();
-    if (lnk1 != null)
-    {
-		// the link needs to be accepted
-        lnk1.Accept();
-		
-        //To do: add it to your connected client list
-		clientlist.Add(lnk1);
-    }
+   Console.WriteLine("Client connected from IP: " + e.lnk.IPv4Address);
 
-    // To do: server logic here
+   // new links needs to be accepted
+   e.lnk.Accept();
 
-    // At the end of all your logic, bring the buffered data to the clients
-    Portal.Finialize();
-
-    // Disconnect the client
-    foreach (Link l in clientlist)
-    {
-        if (!l.IsConnected) Removelist.Add(l);
-    }
-    foreach(Link l in Removelist)
-    {
-        clientlist.Remove(l);
-        // Disconnect the client and free all resources
-        l.Dispose();
-    }
-    Removelist.Clear();
+   //To do: add the link to your connected client list
+   // you can attach a custom ID and an object the link
+   e.lnk.AttachedID = myID;
+   e.lnk.AttachedObject = myObject;
 }
 
+static void OnDisconnectingLink(object p, LinkEventArgs e)
+{
+   Console.WriteLine("Client disconnected from IP: " + c.lnk.IPv4Address);
+}
+
+----
+
+Stoping a Server:
+
+[source,c#]
+----
 // Stops the server
 Server.Stop();
 
 ----
+
 
 Connect a client:
 
 [source,c#]
 ----
 
-// First, initialize the portals in the same order
-// The portal ID's are managed by Vaser
-Portal system = new Portal(); // Portal ID 1
-Portal login = new Portal(); // Portal ID 2
-Portal files = new Portal(); // Portal ID 3
+// First, initialize the portals like on the server side
 
+try
+{
 // Connect the client to the Server
 //   Supported Modes:
 //    - Not Encrypted
 //    - Kerberos
 //    - SSL TLS 1.2
-Link lnk = VaserClient.ConnectClient("localhost", 1000, VaserOptions.ModeKerberos);
+// Portal Collection: the collection you have created
+Link lnk = VaserClient.ConnectClient("localhost", 1000, VaserOptions.ModeKerberos, PColl);
 
-if (lnk != null) Console.WriteLine("the connection is successfully established.");
+// delegate your disconnecting function to the disconnecting event handler
+lnk.Disconnecting += OnDisconnectingLink;
 
-while (online)
-{
-    // To do: client logic here
-
-    // At the end of all your logic, bring the buffered data to the server
-    Portal.Finialize();
 }
-// Disconnect the link and free resources
-lnk.Dispose();
-
-----
-
-Using the pak.ObjectID:
-
-[source,c#]
-----
-
-// ->   system.SendContainer(link, con, containerID, objectID);
-
-// Get all incoming packets from the portal
-foreach (Packet_Recv pak in system.GetPakets())
+catch
 {
-    if (pak.ObjectID >= 0)
-    {
-        MyObject up = MyObjectArray[pak.ObjectID];
-		// Hint: up.lnk == pak.link <- check if the packet belongs to the object
-        if (up != null && up.lnk == pak.link)  
-        {
-            switch (pak.ContainerID)
-			{
-				case 1: // loginpacket ID 1
-					// To do: packet logic here
-					break;
-			}
-        }
-    }
+   MessageBox.Show("can't connect to " + tb_ServerAddress.Text);
+   return;
 }
 
 ----
+
 
 Send a message:
 
@@ -194,21 +216,38 @@ Receive a message:
 
 [source,c#]
 ----
-// Get all incoming packets from the portal
-foreach (Packet_Recv pak in system.GetPakets())
+
+// a packet was send ->  system.SendContainer(link, con, containerID, objectID);
+
+public void OnLoginPacket(object sender, PacketEventArgs e)
 {
-  switch (pak.ContainerID)
-  {
-    case 1:
-      // You can use pak.ContainerID and pak.ObjectID to identify the container type und the object
-      // Best practice is to save the object in a array and a list
-      TestContainer con = new TestContainer(); // Better to use an existing container
-      if(con.UnpackContainer(pak, system)) // Is true if the decode of the packet was successful
+   try
+   {
+      // convert the attached object back
+      Client c = (Client)e.lnk.AttachedObject;
+
+      // assign your used container
+      switch (pak.ContainerID)
       {
-        Console.WriteLine(con.message);
+         case 1: // loginpacket ID 1
+            // To do: packet logic here
+
+            // try to decrypt the incoming packet
+            TestContainer con = new TestContainer(); // Better to use an existing container
+            if(con.UnpackContainer(e.pak, system)) // Is true if the decode of the packet was successful
+            {
+               Console.WriteLine(con.message);
+            } // maybe on false disconnect the client?
+            
+            break;
       }
-      break;
-  }
+   }
+   catch
+   {
+      // On any error, disconnect the client
+      e.lnk.Dispose();
+   }
 }
 
 ----
+
