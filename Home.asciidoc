@@ -22,7 +22,7 @@ image::http://download.clusterware.de/Image/VCMain.jpg[VaserChat Main Form]
 
 Example:
 
-image::http://clusterware.de/IMAGE/vaser.works.0.2.png[how vaser works]
+image::http://clusterware.de/IMAGE/vaser.works.0.3.png[how vaser works]
 Task manager sample:
 
 image::http://clusterware.de/IMAGE/VaserSample1.0.4.1.png[Task manager Sample]
