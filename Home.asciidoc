@@ -148,7 +148,7 @@ static void OnNewLink(object p, LinkEventArgs e)
 
 static void OnDisconnectingLink(object p, LinkEventArgs e)
 {
-   Console.WriteLine("Client disconnected from IP: " + c.lnk.IPv4Address);
+   Console.WriteLine("Client disconnected from IP: " + e.lnk.IPv4Address);
 }
 
 static void OnEmptyBuffer(object p, LinkEventArgs e)
