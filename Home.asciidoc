@@ -1,6 +1,6 @@
 Welcome to the Vaser wiki!
 
-This document is for version 1.1.0
+This document is for version 1.1.1
 
 *Important:* 
 Please look at my other project https://github.com/Meoqan/VaserChat[VaserChat] for a live vaser demo application!
@@ -14,19 +14,19 @@ image::http://download.clusterware.de/Image/VCMain.jpg[VaserChat Main Form]
 .New Features:
 
 - Event based communication
+- added “OnEmptyBuffer” event on links
+- QoS packet priority
+- “Portal.Finalize()” is now obsolete
+
 
 .Planned Features:
+None.
 
-- QoS packet priority
 
 
 Example:
 
 image::http://clusterware.de/IMAGE/vaser.works.0.3.png[how vaser works]
-Task manager sample:
-
-image::http://clusterware.de/IMAGE/VaserSample1.0.4.1.png[Task manager Sample]
-
 
 *Step by step:* 
 
@@ -64,7 +64,7 @@ Initialize the portals:
 
 // Before a server or a client can be created, you need a portal collection and portals
 // delegate your data processing function to the portal event handler
-
+// Note: The Portal ID is the priority of the QoS management. Please set all file transfers on ID 255!
 PortalCollection PColl = new PortalCollection(); // The portal collection
 
 Portal system = PColl.CreatePortal(100);; // Portal ID 100
@@ -73,7 +73,7 @@ system.IncomingPacket += OnSystemPacket;
 Portal login = PColl.CreatePortal(101);; // Portal ID 101
 login.IncomingPacket += OnLoginPacket;
 
-Portal files = PColl.CreatePortal(102);; // Portal ID 102
+Portal files = PColl.CreatePortal(255);; // Portal ID 255 (Important!)
 files.IncomingPacket += OnFilesPacket;
 
 static void OnSystemPacket(object p, PacketEventArgs e)
@@ -133,6 +133,10 @@ static void OnNewLink(object p, LinkEventArgs e)
 {
    Console.WriteLine("Client connected from IP: " + e.lnk.IPv4Address);
 
+   // Delegate a function if the buffer of the link is empty
+   // see at “Send a message” for more details
+   e.lnk.EmptyBuffer += OnEmptyBuffer;
+
    // new links needs to be accepted
    e.lnk.Accept();
 
@@ -145,6 +149,11 @@ static void OnNewLink(object p, LinkEventArgs e)
 static void OnDisconnectingLink(object p, LinkEventArgs e)
 {
    Console.WriteLine("Client disconnected from IP: " + c.lnk.IPv4Address);
+}
+
+static void OnEmptyBuffer(object p, LinkEventArgs e)
+{
+   Console.WriteLine("OnEmptyBuffer called!");
 }
 
 ----
@@ -206,8 +215,8 @@ Send a message:
 // You can send as well empty packets for commands:
 // system.SendContainer(link, null, 2, 1);
 
-// At the end of all, bring the data to the clients
-	Portal.Finialize();
+// if you want that a link rises the empty buffer event use this:
+	system.SendContainer(link, null, 2, 1, true);
 
 ----
 
