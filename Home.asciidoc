@@ -48,6 +48,9 @@ Build a container:
 // For sending you create a new instance and giving the container to a portal
 public class TestContainer : Container
 {
+   // be careful by using write protected 'const' container IDs for 'switch', do not use 'public'
+   internal const ushort myContainerID = 0;
+
    // Only public, non-static and standard datatypes can be transmitted
    public string message = "default message";
 
