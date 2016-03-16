@@ -79,6 +79,8 @@ login.IncomingPacket += OnLoginPacket;
 Portal files = PColl.CreatePortal(255);; // Portal ID 255 (Important!)
 files.IncomingPacket += OnFilesPacket;
 
+// Use for every function a separate container
+TestContainer con1 = new TestContainer();
 static void OnSystemPacket(object p, PacketEventArgs e)
 {
    // ToDo
@@ -88,11 +90,15 @@ static void OnSystemPacket(object p, PacketEventArgs e)
    Client c = (Client)e.lnk.AttachedObject;
 }
 
+// Use for every function a separate container
+TestContainer con2 = new TestContainer();
 static void OnLoginPacket(object p, PacketEventArgs e)
 {
    // ToDo
 }
 
+// Use for every function a separate container
+TestContainer con3 = new TestContainer();
 static void OnFilesPacket(object p, PacketEventArgs e)
 {
    // ToDo
@@ -132,6 +138,8 @@ Event handling functions:
 [source,c#]
 ----
 
+// Use for every function a separate container
+TestContainer con4 = new TestContainer();
 static void OnNewLink(object p, LinkEventArgs e)
 {
    Console.WriteLine("Client connected from IP: " + e.lnk.IPv4Address);
@@ -149,11 +157,15 @@ static void OnNewLink(object p, LinkEventArgs e)
    e.lnk.AttachedObject = myObject;
 }
 
+// Use for every function a separate container
+TestContainer con5 = new TestContainer();
 static void OnDisconnectingLink(object p, LinkEventArgs e)
 {
    Console.WriteLine("Client disconnected from IP: " + e.lnk.IPv4Address);
 }
 
+// Use for every function a separate container
+TestContainer con6 = new TestContainer();
 static void OnEmptyBuffer(object p, LinkEventArgs e)
 {
    Console.WriteLine("OnEmptyBuffer called!");
@@ -207,6 +219,7 @@ Send a message:
 ----
 
 // Create a new container, should be reused
+// Note: the container is not threadsafe
 	TestContainer con = new TestContainer();
 // Save the message in the container
 	con.message = "transmitting a message via Vaser.";
