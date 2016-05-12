@@ -1,6 +1,6 @@
 Welcome to the Vaser wiki!
 
-This document is for version 1.1.1
+This document is for version 1.1.6
 
 *Important:* 
 Please look at my other project https://github.com/Meoqan/VaserChat[VaserChat] for a live vaser demo application!
@@ -17,7 +17,8 @@ image::http://download.clusterware.de/Image/VCMain.jpg[VaserChat Main Form]
 - added “OnEmptyBuffer” event on links
 - QoS packet priority
 - “Portal.Finalize()” is now obsolete
-
+- Added packet dispacher
+- Added Xamarin iOS Support
 
 .Planned Features:
 None.
@@ -49,7 +50,7 @@ Build a container:
 public class TestContainer : Container
 {
    // be careful by using write protected 'const' container IDs for 'switch', do not use 'public'
-   internal const ushort myContainerID = 0;
+   internal const ushort myContainerID = 1;
 
    // Only public, non-static and standard datatypes can be transmitted
    public string message = "default message";
@@ -68,23 +69,27 @@ Initialize the portals:
 // Before a server or a client can be created, you need a portal collection and portals
 // delegate your data processing function to the portal event handler
 // Note: The Portal ID is the priority of the QoS management. Please set all file transfers on ID 255!
-PortalCollection PColl = new PortalCollection(); // The portal collection
 
-Portal system = PColl.CreatePortal(100);; // Portal ID 100
+Portal system = new Portal(100); // Portal ID 100 - first priority
 system.IncomingPacket += OnSystemPacket;
 
-Portal login = PColl.CreatePortal(101);; // Portal ID 101
+Portal login = new Portal(101); // Portal ID 101 - second priority
 login.IncomingPacket += OnLoginPacket;
 
-Portal files = PColl.CreatePortal(255);; // Portal ID 255 (Important!)
+Portal files = new Portal(255); // Portal ID 255 - last priority
 files.IncomingPacket += OnFilesPacket;
+
+PortalCollection PColl = new PortalCollection(); // The portal collection
+// portals can be used with multiple collections
+PColl.RegisterPortal(system);
+PColl.RegisterPortal(login);
+PColl.RegisterPortal(files);
 
 // Use for every function a separate container
 TestContainer con1 = new TestContainer();
 static void OnSystemPacket(object p, PacketEventArgs e)
 {
    // ToDo
-   // Note: in case on multiple servers make sure this is thread save
 
    // for exemple: you can get a custom attached object from your link
    Client c = (Client)e.lnk.AttachedObject;
@@ -120,11 +125,15 @@ Start the server:
 //    - Kerberos
 //    - SSL TLS 1.2
 // Portal Collection: the collection you have created
-VaserServer Server = new VaserServer(System.Net.IPAddress.Any, 1000, VaserOptions.ModeKerberos, PColl);
+VaserKerberosServer vkerberos = new VaserKerberosServer();
+VaserServer Server = new VaserServer(System.Net.IPAddress.Any, 1000, PColl, vkerberos);
 
 // Delegate your action processing function to the server event handler
 Server.NewLink += OnNewLink;
 Server.DisconnectingLink += OnDisconnectingLink;
+
+// start the server
+Server.Start();
 
 Console.WriteLine("Server has started.");
 // you can now pause your console
@@ -148,13 +157,13 @@ static void OnNewLink(object p, LinkEventArgs e)
    // see at “Send a message” for more details
    e.lnk.EmptyBuffer += OnEmptyBuffer;
 
-   // new links needs to be accepted
-   e.lnk.Accept();
-
    //To do: add the link to your connected client list
    // you can attach a custom ID and an object the link
    e.lnk.AttachedID = myID;
    e.lnk.AttachedObject = myObject;
+
+   // new links needs to be accepted
+   e.lnk.Accept();
 }
 
 // Use for every function a separate container
@@ -198,7 +207,8 @@ try
 //    - Kerberos
 //    - SSL TLS 1.2
 // Portal Collection: the collection you have created
-Link lnk = VaserClient.ConnectClient("localhost", 1000, VaserOptions.ModeKerberos, PColl);
+VaserKerberosClient ckerberos = new VaserKerberosClient();
+Link lnk = VaserClient.ConnectClient("localhost", 1000, PColl, ckerberos);
 
 // delegate your disconnecting function to the disconnecting event handler
 lnk.Disconnecting += OnDisconnectingLink;
@@ -211,6 +221,17 @@ catch
 }
 
 ----
+
+
+Disconnect a client:
+
+[source,c#]
+----
+
+lnk.Dispose();
+
+----
+
 
 
 Send a message:
@@ -232,7 +253,7 @@ Send a message:
 // system.SendContainer(link, null, 2, 1);
 
 // if you want that a link rises the empty buffer event use this:
-	system.SendContainer(link, null, 2, 1, true);
+	system.SendContainer(link, null, TestContainer.myContainerID, 1, true);
 
 ----
 
@@ -254,7 +275,7 @@ public void OnLoginPacket(object sender, PacketEventArgs e)
       // assign your used container
       switch (pak.ContainerID)
       {
-         case 1: // loginpacket ID 1
+         case TestContainer.myContainerID: // packet ID 1
             // To do: packet logic here
 
             // try to decrypt the incoming packet
