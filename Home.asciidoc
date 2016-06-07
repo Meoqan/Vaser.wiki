@@ -158,7 +158,9 @@ static void OnNewLink(object p, LinkEventArgs e)
    e.lnk.EmptyBuffer += OnEmptyBuffer;
 
    //To do: add the link to your connected client list
+
    // you can attach a custom ID and an object the link
+   // create a client class and attach it to the link
    e.lnk.AttachedID = myID;
    e.lnk.AttachedObject = myObject;
 
@@ -177,6 +179,7 @@ static void OnDisconnectingLink(object p, LinkEventArgs e)
 TestContainer con6 = new TestContainer();
 static void OnEmptyBuffer(object p, LinkEventArgs e)
 {
+   // Waring: operate threadsafe here!
    Console.WriteLine("OnEmptyBuffer called!");
 }
 
