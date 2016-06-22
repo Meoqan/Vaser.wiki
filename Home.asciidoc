@@ -5,7 +5,7 @@ This document is for version 1.1.6
 *Important:* 
 Please look at my other project https://github.com/Meoqan/VaserChat[VaserChat] for a live vaser demo application!
 
-Click on this link for a live demo: http://download.clusterware.de/VaserChat/VaserChatv1.1.7.zip[VaserChatv1.1.7.zip] or OneClickApp http://download.clusterware.de/VaserChat/Publish/setup.exe[setup.exe]
+Click on this link for a live demo: http://download.clusterware.de/VaserChat/VaserChatv1.1.7.zip[VaserChatv1.1.7.zip] or ClickOnce App http://download.clusterware.de/VaserChat/Publish/setup.exe[setup.exe]
 
 image::http://download.clusterware.de/Image/VCLogin.jpg[VaserChat Login]
 
