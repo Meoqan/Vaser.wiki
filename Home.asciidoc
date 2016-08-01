@@ -19,9 +19,11 @@ image::http://download.clusterware.de/Image/VCMain.jpg[VaserChat Main Form]
 - “Portal.Finalize()” is now obsolete
 - Added packet dispacher
 - Added Xamarin iOS Support
+- Added NetCore Support
 
 .Planned Features:
-None.
+- a better wikisite
+- the release of the file transfer and content delivery library
 
 
 
