@@ -1,6 +1,6 @@
 Welcome to the Vaser wiki!
 
-This document is for version 1.1.6
+This document is for version 1.1.16
 
 *Important:* 
 Please look at my other project https://github.com/Meoqan/VaserChat[VaserChat] for a live vaser demo application!
@@ -33,12 +33,25 @@ image::http://clusterware.de/IMAGE/vaser.works.0.3.png[how vaser works]
 
 *Step by step:* 
 
-- code a container
-- Initialize the portals
+- Using directives
+- Build a container
+- Initialize a portal collection
 - Start the server
 - delegate the events
 - send a message
 - receive a message
+- Reqeust/response pattern
+- Channel pattern
+
+
+Using directives:
+
+[source,c#]
+----
+using Vaser; // for normal networking usage
+using Vaser.OON; // advanced functionality for request/response pattern and data channeling
+using Vaser.ConnectionSettings; // contains the connection settings classes
+----
 
 Build a container:
 
@@ -63,7 +76,7 @@ public class TestContainer : Container
 
 ----
 
-Initialize the portals:
+Initialize a portal collection:
 
 [source,c#]
 ----
@@ -300,5 +313,173 @@ public void OnLoginPacket(object sender, PacketEventArgs e)
    }
 }
 
+----
+
+Reqeust/response pattern:
+
+Request receive class on the server side.
+
+[source,c#]
+----
+using System;
+using Vaser;
+using Vaser.OON;
+
+namespace test_server
+{
+    public class TestRequest : cRequest
+    {
+        TestContainer con1 = new TestContainer();
+        public override void IncomingRequest(object p, PacketEventArgs e)
+        {
+            if (e.pak != null && con1.UnpackContainer(e.pak, e.portal))
+            {
+                Console.WriteLine(con1.test);
+                con1.test = "Hello Back!";
+
+                RequestResponse(con1);
+            }
+            else
+            {
+                RequestResponse(null);
+            }
+        }
+    }
+}
+
+----
+
+Response send and receive class on the client side.
+
+[source,c#]
+----
+using System;
+using Vaser;
+using Vaser.OON;
+
+namespace test_client
+{
+    public class TestRequest : cRequest
+    {
+        TestContainer con1 = new TestContainer();
+        public cStatus myRequestStarter(string myMessage, Link lnk)
+        {
+            con1.test = myMessage;
+
+            return StartRequest(lnk, con1);
+        }
+
+        TestContainer con2 = new TestContainer();
+        public override void RequestResult(object p, PacketEventArgs e)
+        {
+            if (e.pak != null && con2.UnpackContainer(e.pak, e.portal))
+            {
+                Console.WriteLine(con2.test);
+
+                SetDone("myResult");
+            }
+            else
+            {
+                SetError("Decode error.");
+            }
+        }
+
+    }
+}
+----
+
+Register the request at the PortalCollection, same goes for the channeling.
+
+[source,c#]
+----
+	Portal system = new Portal(100);
+    PortalCollection PC = new PortalCollection();
+    PC.RegisterPortal(system);
+    system.IncomingPacket += OnSystemPacket;
+
+    TestRequest myRequest = new TestRequest();
+    PC.RegisterRequest(myRequest, system, 501);
+
+    TestChannel myChannel = new TestChannel();
+    PC.RegisterChannel(myChannel, system, 502);
+----
+
+Channel pattern:
+
+Server side.
+
+[source,c#]
+----
+using System;
+using Vaser;
+using Vaser.OON;
+
+namespace test_server
+{
+    public class TestChannel : cChannel
+    {
+        TestContainer con1 = new TestContainer();
+        public void mySendStarter(string myMessage, Link lnk)
+        {
+            con1.test = myMessage;
+
+            SendPacket(con1, lnk);
+        }
+
+        TestContainer con2 = new TestContainer();
+        public override void IncomingPacket(object p, PacketEventArgs e)
+        {
+            if (e.pak != null && con2.UnpackContainer(e.pak, e.portal))
+            {
+                Console.WriteLine(con2.test);
+                con2.test = "Hello Back channel!";
+
+                SendPacket(con2);
+            }
+            else
+            {
+                Console.WriteLine("Decode error!");
+            }
+        }
+    }
+}
+----
+
+On the client side.
+
+[source,c#]
+----
+using System;
+using Vaser;
+using Vaser.OON;
+
+namespace test_client
+{
+    public class TestChannel : cChannel
+    {
+        TestContainer con1 = new TestContainer();
+        public void mySendStarter(string myMessage, Link lnk)
+        {
+            con1.test = myMessage;
+
+            SendPacket(con1, lnk);
+        }
+
+        TestContainer con2 = new TestContainer();
+        public override void IncomingPacket(object p, PacketEventArgs e)
+        {
+            if (e.pak != null && con2.UnpackContainer(e.pak, e.portal))
+            {
+                Console.WriteLine(con2.test);
+
+            }
+            else
+            {
+                Console.WriteLine("Decode error!");
+            }
+        }
+
+    }
+}
 ----
 
