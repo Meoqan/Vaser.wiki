@@ -392,7 +392,7 @@ Register the request at the PortalCollection, same goes for the channeling.
 
 [source,c#]
 ----
-	Portal system = new Portal(100);
+    Portal system = new Portal(100);
     PortalCollection PC = new PortalCollection();
     PC.RegisterPortal(system);
     system.IncomingPacket += OnSystemPacket;
@@ -402,6 +402,14 @@ Register the request at the PortalCollection, same goes for the channeling.
 
     TestChannel myChannel = new TestChannel();
     PC.RegisterChannel(myChannel, system, 502);
+
+    // ... start your server here...
+
+    // usage:
+    cStatus requestStatus = myRequest.myRequestStarter("Hello World!", clientLink);
+    requestStatus.Wait();
+    Console.WriteLine((string)requestStatus.ResultObject);
+
 ----
 
 Channel pattern:
