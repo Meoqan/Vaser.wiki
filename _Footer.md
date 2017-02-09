@@ -1,0 +1,1 @@
+![Clusterware.de](http://clusterware.de/images/cluster-logo-s.png)
