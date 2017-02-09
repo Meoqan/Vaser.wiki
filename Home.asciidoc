@@ -1,6 +1,6 @@
 Welcome to the Vaser wiki!
 
-This document is for version 1.1.16
+This document is for version 1.1.18+
 
 *Important:* 
 Please look at my other project https://github.com/Meoqan/VaserChat[VaserChat] for a live vaser demo application!
