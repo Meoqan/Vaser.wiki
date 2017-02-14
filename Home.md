@@ -1,17 +1,17 @@
-Welcome to the Vaser wiki!
+#Welcome to the Vaser wiki!
 
 This document is for version 1.1.18+
 
 *Important:* 
-Please look at my other project https://github.com/Meoqan/VaserChat[VaserChat] for a live vaser demo application!
+Please look at my other project [VaserChat](https://github.com/Meoqan/VaserChat) for a live vaser demo application!
 
-Click on this link for a live demo: http://download.clusterware.de/VaserChat/VaserChatv1.1.7.zip[VaserChatv1.1.7.zip] or ClickOnce App http://download.clusterware.de/VaserChat/Publish/setup.exe[setup.exe]
+Click on this link for a live demo: [VaserChatv1.1.7.zip](http://download.clusterware.de/VaserChat/VaserChatv1.1.7.zip) or ClickOnce [setup.exe](http://download.clusterware.de/VaserChat/Publish/setup.exe) App
 
-image::http://download.clusterware.de/Image/VCLogin.jpg[VaserChat Login]
+![VaserChat Login](http://download.clusterware.de/Image/VCLogin.jpg)
 
-image::http://download.clusterware.de/Image/VCMain.jpg[VaserChat Main Form]
+![VaserChat Main Form](http://download.clusterware.de/Image/VCMain.jpg)
 
-.New Features:
+###New Features:
 
 - Event based communication
 - added “OnEmptyBuffer” event on links
@@ -21,7 +21,7 @@ image::http://download.clusterware.de/Image/VCMain.jpg[VaserChat Main Form]
 - Added Xamarin iOS Support
 - Added NetCore Support
 
-.Planned Features:
+###Planned Features:
 - a better wikisite
 - the release of the file transfer and content delivery library
 
@@ -29,11 +29,11 @@ image::http://download.clusterware.de/Image/VCMain.jpg[VaserChat Main Form]
 
 Example:
 
-image::http://clusterware.de/IMAGE/vaser.works.0.3.png[how vaser works]
+![how vaser works](http://clusterware.de/IMAGE/vaser.works.0.3.png)
 
 *Step by step:* 
 
-- Using directives
+- [[Using directives|Home#using-directives]]
 - Build a container
 - Initialize a portal collection
 - Start the server
@@ -44,19 +44,17 @@ image::http://clusterware.de/IMAGE/vaser.works.0.3.png[how vaser works]
 - Channel pattern
 
 
-Using directives:
+###Using directives:
 
-[source,c#]
-----
+```c#
 using Vaser; // for normal networking usage
 using Vaser.OON; // advanced functionality for request/response pattern and data channeling
 using Vaser.ConnectionSettings; // contains the connection settings classes
-----
+```
 
-Build a container:
+###Build a container:
 
-[source,c#]
-----
+```c#
 
 // Build your container for transmitting your data 
 // One message is limited to 65000 bytes
@@ -74,12 +72,11 @@ public class TestContainer : Container
    public int[] array = new int[1000];
 }
 
-----
+```
 
-Initialize a portal collection:
+###Initialize a portal collection:
 
-[source,c#]
-----
+```c#
 
 // Before a server or a client can be created, you need a portal collection and portals
 // delegate your data processing function to the portal event handler
@@ -124,13 +121,12 @@ static void OnFilesPacket(object p, PacketEventArgs e)
    // ToDo
 }
 
-----
+```
 
 
-Start the server:
+###Start the server:
 
-[source,c#]
-----
+```c#
 // Start the server
 // The Server is now listen on port 1000 on all adapters.
 // The stream is secured and encrypted by Kerberos. More info at: https://msdn.microsoft.com/en-us/library/bb742516.aspx
@@ -154,13 +150,12 @@ Console.WriteLine("Server has started.");
 // you can now pause your console
 Console.ReadKey();
 
-----
+```
 
 
-Event handling functions:
+###Event handling functions:
 
-[source,c#]
-----
+```c#
 
 // Use for every function a separate container
 TestContainer con4 = new TestContainer();
@@ -198,22 +193,20 @@ static void OnEmptyBuffer(object p, LinkEventArgs e)
    Console.WriteLine("OnEmptyBuffer called!");
 }
 
-----
+```
 
-Stoping a Server:
+###Stoping a Server:
 
-[source,c#]
-----
+```c#
 // Stops the server
 Server.Stop();
 
-----
+```
 
 
-Connect a client:
+###Connect a client:
 
-[source,c#]
-----
+```c#
 
 // First, initialize the portals like on the server side
 
@@ -238,24 +231,22 @@ catch
    return;
 }
 
-----
+```
 
 
-Disconnect a client:
+###Disconnect a client:
 
-[source,c#]
-----
+```c#
 
 lnk.Dispose();
 
-----
+```
 
 
 
-Send a message:
+###Send a message:
 
-[source,c#]
-----
+```c#
 
 // Create a new container, should be reused
 // Note: the container is not threadsafe
@@ -273,13 +264,12 @@ Send a message:
 // if you want that a link rises the empty buffer event use this:
 	system.SendContainer(link, null, TestContainer.myContainerID, 1, true);
 
-----
+```
 
 
-Receive a message:
+###Receive a message:
 
-[source,c#]
-----
+```c#
 
 // a packet was send ->  system.SendContainer(link, con, containerID, objectID);
 
@@ -313,14 +303,13 @@ public void OnLoginPacket(object sender, PacketEventArgs e)
    }
 }
 
-----
+```
 
-Reqeust/response pattern:
+##Reqeust/response pattern:
 
-Request receive class on the server side.
+###Request receive class on the server side.
 
-[source,c#]
-----
+```c#
 using System;
 using Vaser;
 using Vaser.OON;
@@ -347,12 +336,11 @@ namespace test_server
     }
 }
 
-----
+```
 
-Response send and receive class on the client side.
+###Response send and receive class on the client side.
 
-[source,c#]
-----
+```c#
 using System;
 using Vaser;
 using Vaser.OON;
@@ -386,12 +374,11 @@ namespace test_client
 
     }
 }
-----
+```
 
-Register the request at the PortalCollection, same goes for the channeling.
+###Register the request at the PortalCollection, same goes for the channeling.
 
-[source,c#]
-----
+```c#
     Portal system = new Portal(100);
     PortalCollection PC = new PortalCollection();
     PC.RegisterPortal(system);
@@ -410,14 +397,13 @@ Register the request at the PortalCollection, same goes for the channeling.
     requestStatus.Wait();
     Console.WriteLine((string)requestStatus.ResultObject);
 
-----
+```
 
-Channel pattern:
+##Channel pattern:
 
-Server side.
+###Server side.
 
-[source,c#]
-----
+```c#
 using System;
 using Vaser;
 using Vaser.OON;
@@ -451,12 +437,11 @@ namespace test_server
         }
     }
 }
-----
+```
 
-On the client side.
+###On the client side.
 
-[source,c#]
-----
+```c#
 using System;
 using Vaser;
 using Vaser.OON;
@@ -489,5 +474,5 @@ namespace test_client
 
     }
 }
-----
+```
 
