@@ -1,5 +1,3 @@
-#Welcome to the Vaser wiki!
-
 This document is for version 1.1.18+
 
 *Table of Contents:* 
