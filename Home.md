@@ -6,7 +6,7 @@ This document is for version 1.1.18+
 - [Overview of vaser](#overview-of-vaser)
 - [Using directives](#using-directives)
 - [Build a container](#build-a-container)
-- [Delegate events](#event-handling-functions)
+- [Event handling functions](#event-handling-functions)
 - [Initialize a portal collection](#initialize-a-portal-collection)
 - [Start the server](#start-the-server)
 - [Connect a client](#connect-a-client)
