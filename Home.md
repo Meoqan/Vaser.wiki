@@ -2,6 +2,21 @@
 
 This document is for version 1.1.18+
 
+*Table of Contents:* 
+
+- [Using directives](#using-directives)
+- [Build a container](#build-a-container)
+- [Delegate events](#event-handling-functions)
+- [Initialize a portal collection](#initialize-a-portal-collection)
+- [Start the server](#start-the-server)
+- [Connect a client](#connect-a-client)
+- [Send a message](#send-a-message)
+- [Receive a message](#receive-a-message)
+- [Disconnect a client](#disconnect-a-client)
+- [Stop the server](#stoping-a-server)
+- [Reqeust/response pattern](#reqeustresponse-pattern)
+- [Channel pattern](#channel-pattern)
+
 *Important:* 
 Please look at my other project [VaserChat](https://github.com/Meoqan/VaserChat) for a live vaser demo application!
 
@@ -31,17 +46,7 @@ Example:
 
 ![how vaser works](http://clusterware.de/IMAGE/vaser.works.0.3.png)
 
-*Step by step:* 
 
-- [Using directives](#using-directives)
-- Build a container
-- Initialize a portal collection
-- Start the server
-- delegate the events
-- send a message
-- receive a message
-- Reqeust/response pattern
-- Channel pattern
 
 
 ###Using directives:
@@ -70,6 +75,48 @@ public class TestContainer : Container
 
    // Also 1D arrays are possible
    public int[] array = new int[1000];
+}
+
+```
+
+###Event handling functions:
+
+```c#
+
+// Use for every function a separate container
+TestContainer con4 = new TestContainer();
+static void OnNewLink(object p, LinkEventArgs e)
+{
+   Console.WriteLine("Client connected from IP: " + e.lnk.IPv4Address);
+
+   // Delegate a function if the buffer of the link is empty
+   // see at “Send a message” for more details
+   e.lnk.EmptyBuffer += OnEmptyBuffer;
+
+   //To do: add the link to your connected client list
+
+   // you can attach a custom ID and an object the link
+   // create a client class and attach it to the link
+   e.lnk.AttachedID = myID;
+   e.lnk.AttachedObject = myObject;
+
+   // new links needs to be accepted
+   e.lnk.Accept();
+}
+
+// Use for every function a separate container
+TestContainer con5 = new TestContainer();
+static void OnDisconnectingLink(object p, LinkEventArgs e)
+{
+   Console.WriteLine("Client disconnected from IP: " + e.lnk.IPv4Address);
+}
+
+// Use for every function a separate container
+TestContainer con6 = new TestContainer();
+static void OnEmptyBuffer(object p, LinkEventArgs e)
+{
+   // Waring: operate threadsafe here!
+   Console.WriteLine("OnEmptyBuffer called!");
 }
 
 ```
@@ -123,7 +170,6 @@ static void OnFilesPacket(object p, PacketEventArgs e)
 
 ```
 
-
 ###Start the server:
 
 ```c#
@@ -151,58 +197,6 @@ Console.WriteLine("Server has started.");
 Console.ReadKey();
 
 ```
-
-
-###Event handling functions:
-
-```c#
-
-// Use for every function a separate container
-TestContainer con4 = new TestContainer();
-static void OnNewLink(object p, LinkEventArgs e)
-{
-   Console.WriteLine("Client connected from IP: " + e.lnk.IPv4Address);
-
-   // Delegate a function if the buffer of the link is empty
-   // see at “Send a message” for more details
-   e.lnk.EmptyBuffer += OnEmptyBuffer;
-
-   //To do: add the link to your connected client list
-
-   // you can attach a custom ID and an object the link
-   // create a client class and attach it to the link
-   e.lnk.AttachedID = myID;
-   e.lnk.AttachedObject = myObject;
-
-   // new links needs to be accepted
-   e.lnk.Accept();
-}
-
-// Use for every function a separate container
-TestContainer con5 = new TestContainer();
-static void OnDisconnectingLink(object p, LinkEventArgs e)
-{
-   Console.WriteLine("Client disconnected from IP: " + e.lnk.IPv4Address);
-}
-
-// Use for every function a separate container
-TestContainer con6 = new TestContainer();
-static void OnEmptyBuffer(object p, LinkEventArgs e)
-{
-   // Waring: operate threadsafe here!
-   Console.WriteLine("OnEmptyBuffer called!");
-}
-
-```
-
-###Stoping a Server:
-
-```c#
-// Stops the server
-Server.Stop();
-
-```
-
 
 ###Connect a client:
 
@@ -232,17 +226,6 @@ catch
 }
 
 ```
-
-
-###Disconnect a client:
-
-```c#
-
-lnk.Dispose();
-
-```
-
-
 
 ###Send a message:
 
@@ -304,6 +287,23 @@ public void OnLoginPacket(object sender, PacketEventArgs e)
 }
 
 ```
+
+###Disconnect a client:
+
+```c#
+
+lnk.Dispose();
+
+```
+
+###Stoping a Server:
+
+```c#
+// Stops the server
+Server.Stop();
+
+```
+
 
 ##Reqeust/response pattern:
 
