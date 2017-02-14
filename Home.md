@@ -33,7 +33,7 @@ Example:
 
 *Step by step:* 
 
-- [[Using directives|#using-directives]]
+- [Using directives](#using-directives)
 - Build a container
 - Initialize a portal collection
 - Start the server
