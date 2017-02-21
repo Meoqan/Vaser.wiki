@@ -15,6 +15,8 @@ This document is for version 1.1.18+
 - [Reqeust/response pattern](#reqeustresponse-pattern)
 - [Channel pattern](#channel-pattern)
 
+**The Vaser API and reference catalog can be found [here](http://clusterware.de/Doc/).**
+
 *Important:* 
 Please look at my other project [VaserChat](https://github.com/Meoqan/VaserChat) for a live vaser demo application!
 
