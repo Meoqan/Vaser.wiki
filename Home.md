@@ -26,7 +26,7 @@ Click on this link for a live demo: [VaserChatv1.1.7.zip](http://download.cluste
 
 ![VaserChat Main Form](http://download.clusterware.de/Image/VCMain.jpg)
 
-###New Features:
+### New Features:
 
 - Event based communication
 - added “OnEmptyBuffer” event on links
@@ -36,7 +36,7 @@ Click on this link for a live demo: [VaserChatv1.1.7.zip](http://download.cluste
 - Added Xamarin iOS Support
 - Added NetCore Support
 
-###Planned Features:
+### Planned Features:
 - a better wikisite
 - the release of the file transfer and content delivery library
 
@@ -45,7 +45,7 @@ Click on this link for a live demo: [VaserChatv1.1.7.zip](http://download.cluste
 ![how vaser works](http://clusterware.de/IMAGE/vaser.works.0.3.png)
 
 
-###Using directives:
+### Using directives:
 
 ```c#
 using Vaser; // for normal networking usage
@@ -53,7 +53,7 @@ using Vaser.OON; // advanced functionality for request/response pattern and data
 using Vaser.ConnectionSettings; // contains the connection settings classes
 ```
 
-###Build a container:
+### Build a container:
 
 ```c#
 
@@ -75,7 +75,7 @@ public class TestContainer : Container
 
 ```
 
-###Event handling functions:
+### Event handling functions:
 
 ```c#
 
@@ -117,7 +117,7 @@ static void OnEmptyBuffer(object p, LinkEventArgs e)
 
 ```
 
-###Initialize a portal collection:
+### Initialize a portal collection:
 
 ```c#
 
@@ -166,7 +166,7 @@ static void OnFilesPacket(object p, PacketEventArgs e)
 
 ```
 
-###Start the server:
+### Start the server:
 
 ```c#
 // Start the server
@@ -194,7 +194,7 @@ Console.ReadKey();
 
 ```
 
-###Connect a client:
+### Connect a client:
 
 ```c#
 
@@ -223,7 +223,7 @@ catch
 
 ```
 
-###Send a message:
+### Send a message:
 
 ```c#
 
@@ -246,7 +246,7 @@ catch
 ```
 
 
-###Receive a message:
+### Receive a message:
 
 ```c#
 
@@ -284,7 +284,7 @@ public void OnLoginPacket(object sender, PacketEventArgs e)
 
 ```
 
-###Disconnect a client:
+### Disconnect a client:
 
 ```c#
 
@@ -301,9 +301,9 @@ Server.Stop();
 ```
 
 
-##Reqeust/response pattern:
+## Reqeust/response pattern:
 
-###Request receive class on the server side.
+### Request receive class on the server side.
 
 ```c#
 using System;
@@ -334,7 +334,7 @@ namespace test_server
 
 ```
 
-###Response send and receive class on the client side.
+### Response send and receive class on the client side.
 
 ```c#
 using System;
@@ -372,7 +372,7 @@ namespace test_client
 }
 ```
 
-###Register the request at the PortalCollection, same goes for the channeling.
+### Register the request at the PortalCollection, same goes for the channeling.
 
 ```c#
     Portal system = new Portal(100);
@@ -395,9 +395,9 @@ namespace test_client
 
 ```
 
-##Channel pattern:
+## Channel pattern:
 
-###Server side.
+### Server side.
 
 ```c#
 using System;
@@ -435,7 +435,7 @@ namespace test_server
 }
 ```
 
-###On the client side.
+### On the client side.
 
 ```c#
 using System;
