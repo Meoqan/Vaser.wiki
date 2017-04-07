@@ -40,7 +40,7 @@ Click on this link for a live demo: [VaserChatv1.1.7.zip](http://download.cluste
 - a better wikisite
 - the release of the file transfer and content delivery library
 
-###Overview of vaser:
+### Overview of vaser:
 
 ![how vaser works](http://clusterware.de/IMAGE/vaser.works.0.3.png)
 
