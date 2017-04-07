@@ -292,7 +292,7 @@ lnk.Dispose();
 
 ```
 
-###Stoping a Server:
+### Stoping a Server:
 
 ```c#
 // Stops the server
@@ -301,9 +301,9 @@ Server.Stop();
 ```
 
 
-## Reqeust/response pattern:
+## Reqeust/response pattern
 
-### Request receive class on the server side.
+### Request receive class on the server side:
 
 ```c#
 using System;
@@ -334,7 +334,7 @@ namespace test_server
 
 ```
 
-### Response send and receive class on the client side.
+### Response send and receive class on the client side:
 
 ```c#
 using System;
@@ -372,7 +372,7 @@ namespace test_client
 }
 ```
 
-### Register the request at the PortalCollection, same goes for the channeling.
+### Register the request at the PortalCollection, same goes for the channeling:
 
 ```c#
     Portal system = new Portal(100);
@@ -395,9 +395,9 @@ namespace test_client
 
 ```
 
-## Channel pattern:
+## Channel pattern
 
-### Server side.
+### Server side:
 
 ```c#
 using System;
@@ -435,7 +435,7 @@ namespace test_server
 }
 ```
 
-### On the client side.
+### On the client side:
 
 ```c#
 using System;
