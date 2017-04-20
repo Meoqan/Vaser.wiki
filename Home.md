@@ -155,6 +155,9 @@ TestContainer con2 = new TestContainer();
 static void OnLoginPacket(object p, PacketEventArgs e)
 {
    // ToDo
+
+   // new links needs to be accepted
+   e.lnk.Accept();
 }
 
 // Use for every function a separate container
