@@ -35,6 +35,7 @@ Click on this link for a live demo: [VaserChatv1.1.7.zip](http://download.cluste
 - Added packet dispacher
 - Added Xamarin iOS Support
 - Added NetCore Support
+- Added Unity Support
 
 ### Planned Features:
 - a better wikisite
