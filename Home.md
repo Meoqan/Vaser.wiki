@@ -190,6 +190,8 @@ static VaserServer Server = null;
 
 static void StartServer()
 {
+   CreatePortalCollection();
+
    vkerberos = new VaserKerberosServer();
    Server = new VaserServer(System.Net.IPAddress.Any, 1000, PColl, vkerberos);
 
@@ -223,6 +225,8 @@ static Link ConnectClient()
 {
    try
    {
+      if(PColl == null) CreatePortalCollection();
+
       VaserKerberosClient ckerberos = new VaserKerberosClient();
       Link lnk = VaserClient.ConnectClient("localhost", 1000, PColl, ckerberos);
 
