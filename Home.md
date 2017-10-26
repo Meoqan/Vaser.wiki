@@ -124,21 +124,28 @@ static void OnEmptyBuffer(object p, LinkEventArgs e)
 // Before a server or a client can be created, you need a portal collection and portals
 // delegate your data processing function to the portal event handler
 // Note: The Portal ID is the priority of the QoS management. Please set all file transfers on ID 255!
+static Portal system = null;
+static Portal login = null;
+static Portal files = null;
+static PortalCollection PColl = null;
 
-Portal system = new Portal(100); // Portal ID 100 - first priority
-system.IncomingPacket += OnSystemPacket;
+static void CreatePortalCollection()
+{
+   system = new Portal(100); // Portal ID 100 - first priority
+   system.IncomingPacket += OnSystemPacket;
 
-Portal login = new Portal(101); // Portal ID 101 - second priority
-login.IncomingPacket += OnLoginPacket;
+   login = new Portal(101); // Portal ID 101 - second priority
+   login.IncomingPacket += OnLoginPacket;
 
-Portal files = new Portal(255); // Portal ID 255 - last priority
-files.IncomingPacket += OnFilesPacket;
+   files = new Portal(255); // Portal ID 255 - last priority
+   files.IncomingPacket += OnFilesPacket;
 
-PortalCollection PColl = new PortalCollection(); // The portal collection
-// portals can be used with multiple collections
-PColl.RegisterPortal(system);
-PColl.RegisterPortal(login);
-PColl.RegisterPortal(files);
+   PColl = new PortalCollection(); // The portal collection
+   // portals can be used with multiple collections
+   PColl.RegisterPortal(system);
+   PColl.RegisterPortal(login);
+   PColl.RegisterPortal(files);
+}
 
 // Use for every function a separate container
 TestContainer con1 = new TestContainer();
@@ -178,19 +185,25 @@ static void OnFilesPacket(object p, PacketEventArgs e)
 //    - Kerberos
 //    - SSL TLS 1.2
 // Portal Collection: the collection you have created
-VaserKerberosServer vkerberos = new VaserKerberosServer();
-VaserServer Server = new VaserServer(System.Net.IPAddress.Any, 1000, PColl, vkerberos);
+static VaserKerberosServer vkerberos = null;
+static VaserServer Server = null;
 
-// Delegate your action processing function to the server event handler
-Server.NewLink += OnNewLink;
-Server.DisconnectingLink += OnDisconnectingLink;
+static void StartServer()
+{
+   vkerberos = new VaserKerberosServer();
+   Server = new VaserServer(System.Net.IPAddress.Any, 1000, PColl, vkerberos);
 
-// start the server
-Server.Start();
+   // Delegate your action processing function to the server event handler
+   Server.NewLink += OnNewLink;
+   Server.DisconnectingLink += OnDisconnectingLink;
 
-Console.WriteLine("Server has started.");
-// you can now pause your console
-Console.ReadKey();
+   // start the server
+   Server.Start();
+
+   Console.WriteLine("Server has started.");
+   // you can now pause your console
+   Console.ReadKey();
+}
 
 ```
 
@@ -199,28 +212,30 @@ Console.ReadKey();
 ```c#
 
 // First, initialize the portals like on the server side
-
-try
-{
 // Connect the client to the Server
 //   Supported Modes:
 //    - Not Encrypted
 //    - Kerberos
 //    - SSL TLS 1.2
 // Portal Collection: the collection you have created
-VaserKerberosClient ckerberos = new VaserKerberosClient();
-Link lnk = VaserClient.ConnectClient("localhost", 1000, PColl, ckerberos);
 
-// delegate your disconnecting function to the disconnecting event handler
-lnk.Disconnecting += OnDisconnectingLink;
-
-}
-catch
+static Link ConnectClient()
 {
-   MessageBox.Show("can't connect to " + tb_ServerAddress.Text);
-   return;
-}
+   try
+   {
+      VaserKerberosClient ckerberos = new VaserKerberosClient();
+      Link lnk = VaserClient.ConnectClient("localhost", 1000, PColl, ckerberos);
 
+      // delegate your disconnecting function to the disconnecting event handler
+      lnk.Disconnecting += OnDisconnectingLink;
+      return lnk;
+   }
+   catch
+   {
+      MessageBox.Show("can't connect to " + tb_ServerAddress.Text);
+      return null;
+   }
+}
 ```
 
 ### Send a message:
