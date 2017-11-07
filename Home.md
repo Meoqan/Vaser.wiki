@@ -222,14 +222,14 @@ static void StartServer()
 //    - SSL TLS 1.2
 // Portal Collection: the collection you have created
 
-static Link ConnectClient()
+static Link ConnectClient(string ServerAddress, ushort Port)
 {
    try
    {
       if(PColl == null) CreatePortalCollection();
 
       VaserKerberosClient ckerberos = new VaserKerberosClient();
-      Link lnk = VaserClient.ConnectClient("localhost", 1000, PColl, ckerberos);
+      Link lnk = VaserClient.ConnectClient(ServerAddress, Port, PColl, ckerberos);
 
       // delegate your disconnecting function to the disconnecting event handler
       lnk.Disconnecting += OnDisconnectingLink;
@@ -237,7 +237,7 @@ static Link ConnectClient()
    }
    catch
    {
-      MessageBox.Show("can't connect to " + tb_ServerAddress.Text);
+      MessageBox.Show("can't connect to " + ServerAddress + ":" + Port);
       return null;
    }
 }
