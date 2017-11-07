@@ -222,7 +222,7 @@ static void StartServer()
 //    - SSL TLS 1.2
 // Portal Collection: the collection you have created
 
-static Link ConnectClient(string ServerAddress, ushort Port)
+static Link ConnectClient(string ServerAddress, int Port)
 {
    try
    {
