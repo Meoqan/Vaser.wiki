@@ -93,9 +93,12 @@ static void OnNewLink(object p, LinkEventArgs e)
    //To do: add the link to your connected client list
 
    // you can attach a custom ID and an object the link
-   // create a client class and attach it to the link
+   // create your own client class and attach it to the link
+   // Note: Vaser has no client class, this is an example
+   Client myClient = new Client();
+   myClient.lnk = e.lnk; // attach the link to the client class
    e.lnk.AttachedID = myID;
-   e.lnk.AttachedObject = myObject;
+   e.lnk.AttachedObject = myClient;
 
    // new links needs to be accepted
    e.lnk.Accept();
@@ -106,6 +109,9 @@ TestContainer con5 = new TestContainer();
 static void OnDisconnectingLink(object p, LinkEventArgs e)
 {
    Console.WriteLine("Client disconnected from IP: " + e.lnk.IPv4Address);
+   
+   // for exemple: you can get a custom attached object from your link
+   Client myClient = (Client)e.lnk.AttachedObject;
 }
 
 // Use for every function a separate container
@@ -155,7 +161,7 @@ static void OnSystemPacket(object p, PacketEventArgs e)
    // ToDo
 
    // for exemple: you can get a custom attached object from your link
-   Client c = (Client)e.lnk.AttachedObject;
+   Client myClient = (Client)e.lnk.AttachedObject;
 }
 
 // Use for every function a separate container
