@@ -26,6 +26,9 @@ Receive:
 -------------------------------------------------------------------------
 Time ->      ^ processing
 ```
+Note:
+The number of the active threads are controlled by the ThreadPool.
+The 'Login' portal has an higher sending priority as the 'System' portal.
 
 Future plans:
 Add the ability to set the threadingmodel to Portal-, Link- and Packetbased processing.
