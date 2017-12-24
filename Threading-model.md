@@ -11,6 +11,15 @@ We have two portals given:
 ```
 If you send 10 packets from the 'System' portal and a last packet from the 'Login' portal, Vaser processing all packets in the 'System' portal successively. In the 'Login' portal, Vaser processing packet 11 immediately, at the same time as packet 1 from the 'System' portal.
 ```
+Send:
+----------------------------------------------------------------------------------------
+| Login  ||                                                                     | pk11 |
+| System || pk1  | pk2  | pk3  | pk4  | pk5  | pk6  | pk7  | pk8  | pk9  | pk10 |      |
+----------------------------------------------------------------------------------------
+Time ->
+```
+```
+Receive:
 ---------------------------------------------------------------------------------
 | Login  || pk11 |                                                              |
 | System || pk1  | pk2  | pk3  | pk4  | pk5  | pk6  | pk7  | pk8  | pk9  | pk10 |
