@@ -19,4 +19,4 @@ Time ->      ^ processing
 ```
 
 Future plans:
-Add the ability to set the processing model to Portal-, Link- and Packetbased processing.
+Add the ability to set the threadingmodel to Portal-, Link- and Packetbased processing.
