@@ -13,7 +13,7 @@ If you send 9 packets from the 'System' portal and a last packet from the 'Login
 ```
 Send:
 ---------------------------------------------------------------------------------
-| Login  ||                                                              | pk11 |
+| Login  ||                                                              | pk10 |
 | System || pk1  | pk2  | pk3  | pk4  | pk5  | pk6  | pk7  | pk8  | pk9  |      |
 ---------------------------------------------------------------------------------
 Time ->
