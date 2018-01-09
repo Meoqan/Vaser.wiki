@@ -128,6 +128,8 @@ static void OnEmptyBuffer(object p, LinkEventArgs e)
 
 ### Initialize a portal collection:
 
+The portals are attached to the data processing methods.
+
 ```c#
 
 // Before a server or a client can be created, you need a portal collection and portals
