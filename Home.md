@@ -78,6 +78,8 @@ public class TestContainer : Container
 
 ### Event handling functions:
 
+When a Client connects to a Server, Vaser raises standard Events like 'on new connection', 'on disconnect' or when the buffer of the sending queue is empty.
+
 ```c#
 
 // Use for every function a separate container
