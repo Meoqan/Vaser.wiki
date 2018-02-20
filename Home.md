@@ -120,7 +120,7 @@ static void OnDisconnectingLink(object p, LinkEventArgs e)
 TestContainer con6 = new TestContainer();
 static void OnEmptyBuffer(object p, LinkEventArgs e)
 {
-   // Waring: operate threadsafe here!
+   // Warning: operate threadsafe here!
    Console.WriteLine("OnEmptyBuffer called!");
 }
 
